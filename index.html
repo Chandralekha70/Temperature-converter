@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature Converter</title>
+    <!-- Embedded CSS for styling -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        /* Basic body and container styling */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #5b45c2; /* Fallback for older browsers */
+            background: radial-gradient(circle at top left, #8e6ee7 0%, transparent 50%), 
+                        radial-gradient(circle at bottom right, #5b45c2 0%, #3e339f 100%);
+        }
+
+        .background-container {
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+        }
+
+        /* Styles for the main card/box containing the converter */
+        .converter-card {
+            background-color: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        h1 {
+            font-weight: 700;
+            font-size: 2.2rem;
+            color: #444;
+            margin-bottom: 20px;
+        }
+
+        /* Styles for the result display area */
+        .result-display {
+            background-color: #f7f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+        }
+
+        .result-display p {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #007bff;
+            margin: 0;
+        }
+
+        /* Styles for the input group with flexbox for responsiveness */
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .input-container, .select-container {
+            flex: 1;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        /* Styles for the text input and dropdown menu */
+        input[type="text"], select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            background-color: #f7f9fa;
+        }
+
+        /* Styles for the "Convert" button */
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: #5b45c2;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        button:hover {
+            background-color: #4a34a8;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Responsive design for smaller screens */
+        @media (max-width: 480px) {
+            .converter-card {
+                padding: 30px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .input-group {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main container with the background shapes -->
+    <div class="background-container">
+        <!-- Main card for the temperature converter -->
+        <div class="converter-card">
+            <h1>Temperature<br>Converter</h1>
+
+            <!-- Result display area at the top of the card -->
+            <div id="resultDisplay" class="result-display">
+                <p>Result (Unit)</p>
+            </div>
+
+            <!-- Input group with both the text input and the unit selector -->
+            <div class="input-group">
+                <div class="input-container">
+                    <label for="temperatureInput">Degrees</label>
+                    <input type="text" id="temperatureInput" placeholder="e.g., 25">
+                </div>
+                <div class="select-container">
+                    <label for="unitSelect">Type</label>
+                    <select id="unitSelect">
+                        <option value="celsius">Celsius</option>
+                        <option value="fahrenheit">Fahrenheit</option>
+                        <option value="kelvin">Kelvin</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- The button to trigger the conversion -->
+            <button id="convertBtn">Convert</button>
+        </div>
+    </div>
+
+    <!-- Embedded JavaScript for logic -->
+    <script>
+        // Wait for the entire HTML document to be loaded before running the script
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get references to the HTML elements we need to interact with
+            const temperatureInput = document.getElementById('temperatureInput');
+            const unitSelect = document.getElementById('unitSelect');
+            const convertBtn = document.getElementById('convertBtn');
+            const resultDisplay = document.getElementById('resultDisplay');
+
+            // Add a 'click' event listener to the convert button
+            convertBtn.addEventListener('click', convertTemperature);
+
+            // Main function to handle the conversion logic
+            function convertTemperature() {
+                // Change button text to indicate conversion is in progress
+                convertBtn.textContent = 'Converting...';
+                
+                // Use a small timeout to simulate processing and show the "Converting..." state
+                setTimeout(() => {
+                    const temperature = parseFloat(temperatureInput.value);
+                    const originalUnit = unitSelect.value;
+                    let resultText = '';
+
+                    // --- Input Validation ---
+                    if (isNaN(temperature)) {
+                        resultDisplay.innerHTML = '<p style="color:red;">Please enter a valid number.</p>';
+                        // Reset button text
+                        convertBtn.textContent = 'Convert';
+                        return;
+                    }
+
+                    // --- Conversion Logic ---
+                    let convertedValue;
+                    let convertedUnitSymbol;
+
+                    if (originalUnit === 'celsius') {
+                        convertedValue = (temperature * 9/5) + 32;
+                        convertedUnitSymbol = '°F';
+                    } else if (originalUnit === 'fahrenheit') {
+                        convertedValue = (temperature - 32) * 5/9;
+                        convertedUnitSymbol = '°C';
+                    } else if (originalUnit === 'kelvin') {
+                        // For simplicity, we'll convert Kelvin to Celsius as the primary display
+                        convertedValue = temperature - 273.15;
+                        convertedUnitSymbol = '°C';
+                    }
+
+                    // --- Display Result ---
+                    // Round the value to two decimal places and build the result string
+                    const formattedValue = convertedValue.toFixed(2);
+                    resultText = `Result (${convertedUnitSymbol}): ${formattedValue}`;
+                    
+                    // Update the display area with the new result
+                    resultDisplay.innerHTML = `<p>${resultText}</p>`;
+                    
+                    // Reset button text after conversion
+                    convertBtn.textContent = 'Convert';
+                }, 500); // 500ms delay to show the "Converting..." state
+            }
+        });
+    </script>
+</body>
+</html>
